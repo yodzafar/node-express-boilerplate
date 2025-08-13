@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "lib": ["ES2015"],
+    "strict": true,
+    "module": "nodenext",
+    "skipLibCheck": true,
+    "moduleResolution": "node16",
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "esnext",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    }
+  }
+}

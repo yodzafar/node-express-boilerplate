@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:15
+    container_name: mahalla_bankir_service_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: eswun3ua
+      POSTGRES_DB: mahalla_bankir_service
+    ports:
+      - 5443:5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    command: postgres -c log_statement=all
+
+  dbgate:
+    image: dbgate/dbgate
+    container_name: mahalla_bankir_service_dbgate
+    restart: unless-stopped
+    ports:
+      - 4001:3000
+    environment:
+      CONNECTIONS: CN1
+      LABEL_CN1: Local Postgres
+      SERVER_CN1: db
+      USER_CN1: postgres
+      PASSWORD_CN1: eswun3ua
+      PORT_CN1: 5432
+      ENGINE_CN1: postgres@dbgate-plugin-postgres
+      DATABASE_CN1: mahalla_bankir_service
+    depends_on:
+      - db
+
+  api:
+    build: .
+    container_name: mahalla_bankir_api
+    ports:
+      - 3001:3000
+    environment:
+      DATABASE_URL: postgres://postgres:eswun3ua@db:5432/mahalla_bankir_service?sslmode=disable
+      HTTP_PORT: 3000
+      MIGRATIONS_DIR: ./migrations
+      MIGRATIONS_TABLE: _migrations
+      HOST: http://localhost:3001
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
